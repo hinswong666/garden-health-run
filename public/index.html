@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<!-- 部署时若前端与后端不在同一域名，把下面 content 改成后端地址，例如 https://garden.onrender.com ；同源部署保持空即可 -->
+<meta name="api-base" content="" />
+<title>嘉顿百年健康跑 · 报名</title>
+<script src="/vendor/qrcode.min.js"></script>
+<style>
+  :root {
+    --green: #1f9d55;
+    --green-deep: #14733d;
+    --green-soft: #e8f6ee;
+    --amber: #f5a623;
+    --ink: #1c2b22;
+    --muted: #6b7d72;
+    --bg: #f3faf5;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 16px 40px; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-deep) 100%);
+    color: #fff; padding: 36px 20px 28px; border-radius: 0 0 28px 28px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::after { content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.12); }
+  .hero .badge { display:inline-block; font-size:12px; letter-spacing:2px; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:999px; margin-bottom:12px; }
+  .hero h1 { margin:0; font-size:26px; font-weight:800; letter-spacing:1px; }
+  .hero p { margin:8px 0 0; opacity:0.92; font-size:14px; }
+
+  .stat { display:flex; gap:12px; margin:-22px 0 18px; position:relative; z-index:2; }
+  .stat .box { flex:1; background:var(--card); border-radius:16px; padding:14px 10px; text-align:center; box-shadow:0 6px 18px rgba(20,115,61,0.12); }
+  .stat .num { font-size:26px; font-weight:800; color:var(--green-deep); }
+  .stat .lbl { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .card { background:var(--card); border-radius:18px; padding:20px 18px; box-shadow:0 4px 16px rgba(20,115,61,0.08); margin-bottom:18px; }
+  .card h2 { margin:0 0 14px; font-size:17px; display:flex; align-items:center; gap:8px; }
+  .card h2 .dot { width:8px; height:18px; background:var(--amber); border-radius:4px; display:inline-block; }
+
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }
+  input, select {
+    width:100%; padding:13px 14px; font-size:16px;
+    border:1.5px solid #e1ece5; border-radius:12px; background:#fafdfb; outline:none; transition:border-color .2s;
+  }
+  input:focus, select:focus { border-color:var(--green); }
+  .btn {
+    width:100%; margin-top:20px; padding:15px; font-size:17px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-deep) 100%);
+    border:none; border-radius:14px; cursor:pointer; transition:transform .1s, opacity .2s;
+  }
+  .btn:active { transform:scale(0.98); }
+  .btn:disabled { opacity:0.6; }
+  .btn.ghost { background:#fff; color:var(--green-deep); border:1.5px solid var(--green); margin-top:10px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:10px; text-align:center; }
+
+  .dept-row { margin:10px 0; }
+  .dept-row .top { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
+  .dept-row .top b { color:var(--green-deep); }
+  .bar { height:9px; background:var(--green-soft); border-radius:999px; overflow:hidden; }
+  .bar > span { display:block; height:100%; background:linear-gradient(90deg, var(--green), var(--amber)); border-radius:999px; transition:width .5s; }
+
+  .live { max-height:320px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .live-item { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid #f0f4f1; animation:fade .4s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:none;} }
+  .avatar { width:36px; height:36px; border-radius:50%; flex:none; background:linear-gradient(135deg,var(--green),var(--amber)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  .live-item .info { flex:1; min-width:0; }
+  .live-item .info .nm { font-size:14px; font-weight:600; }
+  .live-item .info .sub { font-size:12px; color:var(--muted); }
+  .live-item .time { font-size:11px; color:#aab8af; white-space:nowrap; }
+
+  .export {
+    display:block; text-align:center; color:var(--green-deep); font-size:14px; text-decoration:none;
+    padding:12px; border:1.5px dashed var(--green); border-radius:12px; margin-top:6px; font-weight:600; cursor:pointer;
+  }
+  .footer { text-align:center; font-size:11px; color:#b7c4bc; margin-top:8px; }
+
+  .toast {
+    position:fixed; left:50%; top:24%; transform:translateX(-50%); background:rgba(28,43,34,0.92); color:#fff;
+    padding:12px 20px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:99;
+    max-width:80%; text-align:center;
+  }
+  .toast.show { opacity:1; }
+
+  .banner { display:none; background:#fff4e5; color:#a85b00; border:1px solid #f5c97a;
+    border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:14px; line-height:1.5; }
+  .banner.show { display:block; }
+
+  /* success modal + poster */
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal.show { display:flex; }
+  .modal .inner { background:#fff; border-radius:18px; padding:16px; max-width:340px; width:100%; text-align:center; }
+  .modal img { width:100%; border-radius:12px; display:block; }
+  .modal .mtitle { font-size:16px; font-weight:700; margin:12px 0 4px; }
+  .modal .msub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <span class="badge">GARDEN · 100 YEARS</span>
+    <h1>嘉顿百年健康跑</h1>
+    <p>百年嘉顿 · 健康同行 —— 用脚步丈量百年时光</p>
+  </div>
+
+  <div class="wrap">
+    <div class="banner" id="banner"></div>
+    <div class="stat">
+      <div class="box"><div class="num" id="total">0</div><div class="lbl">已报名</div></div>
+      <div class="box"><div class="num" id="deptCount">0</div><div class="lbl">参与部门</div></div>
+      <div class="box"><div class="num" id="deptTop">—</div><div class="lbl">最热部门</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>填写报名信息</h2>
+      <form id="form">
+        <label for="employeeId">工号</label>
+        <input id="employeeId" name="employeeId" type="text" placeholder="请输入您的工号" autocomplete="off" required />
+        <label for="department">部门</label>
+        <input id="department" name="department" type="text" placeholder="请输入所在部门" autocomplete="off" required />
+        <label for="name">姓名</label>
+        <input id="name" name="name" type="text" placeholder="请输入姓名" autocomplete="off" required />
+        <label for="phone">手机号</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="用于赛事通知" autocomplete="off" required />
+        <label for="tshirt">T恤尺码</label>
+        <select id="tshirt" name="tshirt">
+          <option value="S">S</option>
+          <option value="M" selected>M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+        <label for="meal">是否用餐</label>
+        <select id="meal" name="meal">
+          <option value="是">是</option>
+          <option value="否" selected>否</option>
+        </select>
+        <button class="btn" type="submit" id="submitBtn">立即报名</button>
+        <div class="hint">报名成功后将实时显示在下方榜单，并生成专属海报</div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>部门报名分布</h2>
+      <div id="deptList"><div class="hint">暂无数据</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>实时报名榜</h2>
+      <div class="live" id="liveList"><div class="hint">还没有人报名，快来抢先报名吧！</div></div>
+    </div>
+
+    <div class="export" id="exportBtn">🔒 导出报名名单（Excel · 需管理员口令）</div>
+    <div class="export" id="qrBtn" style="border-style:solid;margin-top:10px;">📱 生成报名二维码（分享用）</div>
+    <div class="footer">数据每 5 秒自动刷新 · 嘉顿百年健康跑组委会</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="modal">
+    <div class="inner">
+      <img id="posterImg" alt="报名海报" />
+      <div class="mtitle">🎉 报名成功！</div>
+      <div class="msub" id="posterSub">已加入嘉顿百年健康跑</div>
+      <button class="btn" id="savePoster">保存海报</button>
+      <button class="btn ghost" id="closeModal">查看榜单</button>
+    </div>
+  </div>
+
+  <div class="modal" id="qrModal">
+    <div class="inner">
+      <div class="mtitle">扫码报名 · 嘉顿百年健康跑</div>
+      <div id="qrcode" style="display:flex; justify-content:center; padding:10px 0;"></div>
+      <div class="msub" id="qrUrl" style="word-break:break-all;"></div>
+      <button class="btn ghost" id="closeQr">关闭</button>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  // 接口地址：同源部署用当前域名；前后端分离时在 <meta name="api-base"> 里配置后端地址
+  const API_BASE = (document.querySelector('meta[name="api-base"]') || {}).content || window.location.origin;
+  const API = API_BASE.replace(/\/$/, '') + '/api';
+  function showBanner(msg) { const b = $('banner'); if (msg) { b.textContent = msg; b.classList.add('show'); } else { b.classList.remove('show'); } }
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function fmtTime(iso) {
+    const d = new Date(iso); const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(API + '/registrations');
+      if (!r.ok) throw new Error('bad status ' + r.status);
+      const d = await r.json();
+      showBanner('');
+      $('total').textContent = d.total;
+      $('deptCount').textContent = d.byDept.length;
+      $('deptTop').textContent = d.byDept.length ? d.byDept[0].dept : '—';
+      const max = d.byDept.length ? d.byDept[0].count : 1;
+      $('deptList').innerHTML = d.byDept.length
+        ? d.byDept.map((x) => `<div class="dept-row"><div class="top"><span>${escapeHtml(x.dept)}</span><b>${x.count} 人</b></div><div class="bar"><span style="width:${(x.count/max)*100}%"></span></div></div>`).join('')
+        : '<div class="hint">暂无数据</div>';
+      $('liveList').innerHTML = d.list.length
+        ? d.list.slice(0,50).map((x) => `<div class="live-item"><div class="avatar">${escapeHtml(x.name.slice(0,1))}</div><div class="info"><div class="nm">${escapeHtml(x.name)}</div><div class="sub">${escapeHtml(x.department)} · 工号 ${escapeHtml(x.employeeId)}</div></div><div class="time">${fmtTime(x.time)}</div></div>`).join('')
+        : '<div class="hint">还没有人报名，快来抢先报名吧！</div>';
+    } catch (e) {
+      console.error(e);
+      showBanner('⚠️ 无法连接报名服务：请确认通过正确的服务器地址打开本页面（如 http://localhost:3000），不要使用静态预览链接。');
+    }
+  }
+
+  // ---- 分享海报 ----
+  function drawPoster(rec) {
+    const c = document.createElement('canvas');
+    c.width = 600; c.height = 800;
+    const g = c.getContext('2d');
+    // 背景渐变
+    const grad = g.createLinearGradient(0,0,0,800);
+    grad.addColorStop(0, '#1f9d55'); grad.addColorStop(1, '#14733d');
+    g.fillStyle = grad; g.fillRect(0,0,600,800);
+    // 装饰圆
+    g.fillStyle = 'rgba(255,255,255,0.10)';
+    g.beginPath(); g.arc(500,120,150,0,Math.PI*2); g.fill();
+    g.beginPath(); g.arc(80,720,120,0,Math.PI*2); g.fill();
+    // 顶部徽标
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.font = '600 22px -apple-system, PingFang SC, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('GARDEN · 100 YEARS', 300, 90);
+    // 主标题
+    g.fillStyle = '#fff';
+    g.font = '800 52px -apple-system, PingFang SC, sans-serif';
+    g.fillText('嘉顿百年健康跑', 300, 180);
+    g.font = '400 24px -apple-system, PingFang SC, sans-serif';
+    g.fillText('百年嘉顿 · 健康同行', 300, 225);
+    // 头像圆
+    g.fillStyle = '#f5a623';
+    g.beginPath(); g.arc(300,360,70,0,Math.PI*2); g.fill();
+    g.fillStyle = '#fff';
+    g.font = '800 56px -apple-system, PingFang SC, sans-serif';
+    g.fillText((rec.name || '?').slice(0,1), 300, 382);
+    // 姓名
+    g.fillStyle = '#fff';
+    g.font = '800 44px -apple-system, PingFang SC, sans-serif';
+    g.fillText(rec.name || '', 300, 500);
+    // 信息卡
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    roundRect(g, 80, 540, 440, 150, 18); g.fill();
+    g.fillStyle = '#14733d';
+    g.font = '600 24px -apple-system, PingFang SC, sans-serif';
+    g.fillText('工号  ' + (rec.employeeId || ''), 300, 590);
+    g.fillText('部门  ' + (rec.department || ''), 300, 630);
+    g.fillText('尺码  ' + (rec.tshirt || '') + '    用餐  ' + (rec.meal || ''), 300, 670);
+    // 底部
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    g.font = '500 20px -apple-system, PingFang SC, sans-serif';
+    g.fillText('我已报名，快来和我一起跑！', 300, 745);
+    return c.toDataURL('image/png');
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r);
+    g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath();
+  }
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('submitBtn'); btn.disabled = true; btn.textContent = '提交中...';
+    const payload = {
+      employeeId: $('employeeId').value.trim(),
+      department: $('department').value.trim(),
+      name: $('name').value.trim(),
+      phone: $('phone').value.trim(),
+      tshirt: $('tshirt').value,
+      meal: $('meal').value,
+    };
+    try {
+      const r = await fetch(API + '/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const d = await r.json();
+      if (d.ok) {
+        toast('🎉 报名成功！');
+        $('form').reset();
+        load();
+        const url = drawPoster(d.record);
+        $('posterImg').src = url; $('posterSub').textContent = `${d.record.name}，已加入嘉顿百年健康跑`;
+        $('savePoster').onclick = () => { const a=document.createElement('a'); a.href=url; a.download='嘉顿百年健康跑报名海报.png'; a.click(); };
+        $('modal').classList.add('show');
+      } else { toast('⚠️ ' + (d.msg || '报名失败')); }
+    } catch (err) {
+      console.error(err);
+      toast('⚠️ 网络异常：请确认通过正确的服务器地址打开本页面');
+    }
+    finally { btn.disabled = false; btn.textContent = '立即报名'; }
+  });
+  $('closeModal').onclick = () => $('modal').classList.remove('show');
+
+  // ---- 导出（管理员口令）----
+  $('exportBtn').addEventListener('click', () => {
+    const pass = prompt('请输入导出口令（管理员）：');
+    if (pass === null) return;
+    window.location.href = API + '/export?pass=' + encodeURIComponent(pass);
+  });
+
+  // ---- 报名二维码（分享）----
+  $('qrBtn').addEventListener('click', () => {
+    const url = window.location.origin; // 当前页面地址：外网部署后即为外网报名地址
+    $('qrUrl').textContent = url;
+    const box = $('qrcode'); box.innerHTML = '';
+    new QRCode(box, { text: url, width: 200, height: 200, colorDark: '#14733d', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    $('qrModal').classList.add('show');
+  });
+  $('closeQr').onclick = () => $('qrModal').classList.remove('show');
+
+  load();
+  setInterval(load, 5000);
+</script>
+</body>
+</html>

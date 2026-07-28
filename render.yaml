@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: garden-health-run
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PASS        # 导出口令，部署后在 Render 后台手动设置
+        sync: false
+      - key: DATA_DIR           # 指向持久磁盘，报名数据重启不丢
+        value: /data
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

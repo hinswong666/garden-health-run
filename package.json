@@ -1,0 +1,17 @@
+{
+  "name": "garden-health-run",
+  "version": "1.0.0",
+  "private": true,
+  "description": "嘉顿百年健康跑 H5 报名系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "xlsx": "^0.18.5"
+  }
+}
